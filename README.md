@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/banner.png">
+    <img src="docs/banner.png" alt="WiFi Fix Patch for Kobo Libra Colour — KOReader, MediaTek MT8113T, no root, AGPL-3.0" width="100%">
+  </picture>
+</p>
+
 # KOReader Kobo MTK WiFi Fix
 
 Fixes the **device reboot / kernel panic when enabling WiFi inside KOReader** on
