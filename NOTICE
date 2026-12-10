@@ -1,0 +1,70 @@
+# NOTICE — Attribution requirement
+
+This repository contains two different kinds of material, under different terms.
+
+## 1. `patches/enable-wifi.sh.orig`
+
+Unmodified file from **KOReader**, licensed under the **GNU Affero General
+Public License, version 3** (`AGPL-3.0`). See `LICENSE`.
+
+Copyright belongs to the KOReader contributors.
+
+## 2. Everything else
+
+The patch (`patches/enable-wifi.sh`, `patches/enable-wifi-mtk-fix.patch`), the
+scripts under `scripts/`, and the documentation (`README.md`, `AGENTS.md`, this
+file).
+
+This material is a modification of the KOReader file above, so it is distributed
+under the same **AGPL-3.0** license, with the following **additional terms**
+under **Section 7(b)** of that license ("Requiring preservation of specified
+reasonable legal notices or author attributions"):
+
+> **Attribution requirement.**
+>
+> Any redistribution of this patch, of a work derived from it, or of a work that
+> incorporates it, must retain the following attribution in a location a user
+> would reasonably find it — for example a README, an about box, the
+> documentation shipped with the work, or the commit message that introduces it:
+>
+> ```
+> MediaTek WiFi daemon fix for KOReader on Kobo
+> Original author: Mateo Bohorquez G. (@Milor123)
+> https://github.com/Milor123/koreader-kobo-mtk-wifi-fix
+> ```
+>
+> If the work is distributed only as a compiled or packaged artifact, the same
+> attribution must appear in the accompanying documentation.
+>
+> Adding the attribution does not imply that the original author endorses or
+> supports the redistributing work.
+
+This requirement applies **only** to the material listed in this section 2. It
+does **not** extend to KOReader itself, nor to any other part of KOReader that
+this patch was not derived from.
+
+---
+
+## Why AGPL and not MIT
+
+The patch modifies `platform/kobo/enable-wifi.sh`, which is part of KOReader and
+therefore AGPL-3.0. Distributing a modified version of that file under MIT would
+be a license violation. AGPL with the attribution terms above gives the same
+practical outcome — credited reuse — while remaining compliant.
+
+Section 7(b) explicitly permits requiring preservation of author attributions
+for material you add to a covered work; that is the mechanism used here.
+
+## What this means in practice
+
+- **Using the patch on your own device:** nothing to do. No obligation.
+- **Linking to this repository from a forum, wiki, or blog:** a link is
+  appreciated but not required.
+- **Copying the patch into your own project:** keep the attribution block above
+  somewhere visible. That is the only added requirement.
+- **Forking and improving it:** same, plus the fork must stay AGPL-3.0.
+
+## Contributing
+
+By submitting a change to this repository you agree that it may be distributed
+under the terms described above.

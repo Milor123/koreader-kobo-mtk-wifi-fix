@@ -1,0 +1,62 @@
+--- a/platform/kobo/enable-wifi.sh
++++ b/platform/kobo/enable-wifi.sh
+@@ -92,18 +92,48 @@
+         insmod_asneeded "wmt_cdev_bt"
+         insmod_asneeded "${WIFI_MODULE}"
+ 
++        # --- LOCAL PATCH: wifi-mtk-firmware-daemons ---
++        # Nickel only starts wmt_loader/wmt_launcher when WiFi is enabled FROM NICKEL.
++        # If it was never enabled there since boot, they are absent and the sequence
++        # below writes to non-existent nodes, ending in a kernel panic and a reboot.
++        # Refs: koreader#12816, koreader#13197, koreader#16222.
++        #
++        # IMPORTANT: both daemons are launched from "/" (NOT the current dir) and with
++        # stdin closed. This script runs with cwd under /mnt/onboard; a background
++        # process inheriting that cwd keeps the user partition busy and breaks USBMS
++        # ("filesystem is busy, offending process: wmt_launcher").
++        if ! pidof wmt_launcher >/dev/null 2>&1; then
++            [ -x /usr/bin/wmt_loader ] && ( cd / && exec /usr/bin/wmt_loader ) </dev/null >/dev/null 2>&1 &
++            sleep 1
++            if [ -x /usr/bin/wmt_launcher ]; then
++                ( cd / && exec /usr/bin/wmt_launcher -p /lib/firmware ) </dev/null >/dev/null 2>&1 &
++            fi
++            _wmt_i=0
++            while [ ! -e /proc/driver/wmt_dbg ] && [ "$_wmt_i" -lt 5 ]; do
++                sleep 1
++                _wmt_i=$((_wmt_i + 1))
++            done
++            unset _wmt_i
++        fi
++        # --- END LOCAL PATCH ---
++
+         # Black magic courtesy of wmt_dbg_func_ctrl @ (out of tree) modules/connectivity/wmt_mt66xx/common_main/linux/wmt_dbg.c
+-        # Enable debug commands
+-        echo "0xDB9DB9" >/proc/driver/wmt_dbg
+-        # Disable the LPBK test
+-        echo "7 9 0" >/proc/driver/wmt_dbg
+-        # Nickel appears to sleep for ~1s
+-        sleep 1
+-        echo "0xDB9DB9" >/proc/driver/wmt_dbg
+-        # Enable the LPBK test (this'll block for ~1.3s)
+-        echo "7 9 1" >/proc/driver/wmt_dbg
+-        # Finally, power on the chip
+-        echo 1 >/dev/wmtWifi
++        # Guarded: if the node never appeared, skip instead of writing into the void.
++        if [ -e /proc/driver/wmt_dbg ]; then
++            # Enable debug commands
++            echo "0xDB9DB9" >/proc/driver/wmt_dbg
++            # Disable the LPBK test
++            echo "7 9 0" >/proc/driver/wmt_dbg
++            # Nickel appears to sleep for ~1s
++            sleep 1
++            echo "0xDB9DB9" >/proc/driver/wmt_dbg
++            # Enable the LPBK test (this'll block for ~1.3s)
++            echo "7 9 1" >/proc/driver/wmt_dbg
++            # Finally, power on the chip
++            if [ -e /dev/wmtWifi ]; then
++                echo 1 >/dev/wmtWifi
++            fi
++        fi
+         ;;
+     *)
+         if ! grep -q "^sdio_wifi_pwr " "/proc/modules"; then
